@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Three rounds</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:24px 20px 80px;color:#22303a;background:#fbfaf7}
+h1{font-size:32px;margin:0 0 4px}h2{font-size:22px;margin:0 0 8px}section{background:#fff;border:1px solid #d9d5cb;border-radius:8px;padding:18px 20px;margin:18px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e4e0d6;vertical-align:top}.n{text-align:right;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;padding:6px 10px;border:1px solid #9aa4aa;border-radius:6px;background:#fff;color:inherit;max-width:100%}button{cursor:pointer}button.go{background:#a8402f;border-color:#a8402f;color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:default}.small{font-size:15px;color:#55636c}.warn{color:#97301f;font-weight:600}.end td{border-top:3px solid #a8402f;color:#97301f;font-size:15px;padding:3px 8px}
+code{font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#f1eee6;padding:4px 7px;border-radius:4px;word-break:break-all}[hidden]{display:none!important}label{display:block;margin:12px 0}
+</style></head><body>
+<h1>Three rounds</h1><p class="small">A round is two weeks of work. This page plays your order and shows what a month would look like afterwards.</p>
+<section id="start"><h2>The page works</h2><p>Leave it here until part 3 of the project.</p><p><button class="go" id="begin">I am in part 3</button></p>
+<label>Or go on with a code from your logbook:<br><input id="codein" size="44" autocomplete="off"> <button id="load">Go on</button></label><p class="warn" id="codeerr" role="alert"></p></section>
+<div id="main" hidden>
+<section id="split"><h2>Wish 7 in pieces</h2><p>Give each task a letter. Tasks with the same letter are one piece, and a piece is ready when all its tasks are ready. The letter says nothing about the order.</p><table id="tasks"></table><p id="sizes" class="small"></p></section>
+<section id="results" hidden><h2>What a month looks like</h2><div id="table"></div><div id="news"></div><p>Your code. Copy it into your logbook, and you can go on from here at any time:<br><code id="code"></code></p></section>
+<section id="word" hidden><h2>Round two</h2><p>The word that opens round two stands at the end of <code>Part_4.pdf</code>.</p><input id="wordin" autocomplete="off" aria-label="The word"> <button id="open">Open</button><p class="warn" id="worderr" role="alert"></p></section>
+<section id="order"><h2 id="ohead"></h2><p id="otext"></p><p><select id="pick" aria-label="Work to add"></select> <button id="add">Add to the order</button></p><table id="list"></table><p id="sum" class="small"></p>
+<label><input type="checkbox" id="fore"> <span id="foretext"></span></label><button class="go" id="play"></button><p class="small">A round can be played once. After that you go on from where you are.</p></section>
+<section id="easy" hidden><h2>Two easy orders</h2><p>The same 30 wishes, played for three rounds without any thinking. Neither order knows the two wishes that came later, and wish 7 stays in one piece.</p><div id="easytable"></div></section>
+<section><h2>What this page leaves out</h2><p class="small">It uses the month file and the trials in <code>Wishes.pdf</code>. A wish without a trial changes nothing here, although it might in real life. The seasons, other apps and good or bad luck are left out. Some numbers of people are rounded to tens. The page counts. It does not judge your reasons.</p><p class="small" id="half" hidden>For people with a new thank you, the page counts only half of the difference, as the example in <code>Part_3.pdf</code> does. Nobody knows the true share.</p><p><button id="again">Begin again with round one</button></p></section>
+</div>
+<script>
+const W={"1": ["Dark colours for the evening", 6], "2": ["Twelve new stamps with painted animals", 16], "3": ["Stay signed in", 5], "4": ["Tell the sender when a card has come back, and let them correct the address", 14], "5": ["A short video behind the card", 22], "6": ["More kinds of handwriting", 4], "7": ["Check every address before the card is printed, and keep it for the next time", 28], "8": ["The second card for half the price, $1.25", 3], "9": ["Stickers on the photo", 7], "10": ["Say thank you without an account", 13], "11": ["Send one card to a whole group", 18], "12": ["Coloured frames round the photo", 5], "13": ["A short message to senders after 30 days", 4], "14": ["A map of all the cards I have sent", 10], "15": ["Photo filters, such as black and white", 9], "16": ["A larger card code, with one sentence beside it", 5], "17": ["Collect points with every card", 15], "18": ["Do not sell a card while a line of the address is empty", 3], "19": ["Gold print on the edge", 8], "20": ["Remind me of birthdays", 8], "21": ["A version for tablets", 20], "22": ["Show the sender where the card is now", 5], "23": ["My last card on the first screen of the phone", 6], "24": ["Play a song when the code is scanned", 12], "25": ["Three more languages", 11], "26": ["A wall calendar made from my cards", 9], "27": ["A bill with the name of a firm", 6], "28": ["Show my card on social media", 5], "29": ["Our new logo in the app", 4], "30": ["Scan old paper postcards", 17]},V={"1": 188, "2": 412, "3": 17, "4": 21, "5": 175, "6": 160, "7": 38, "8": 240, "9": 151, "10": 9, "11": 88, "12": 120, "13": 0, "14": 66, "15": 140, "16": 4, "17": 81, "18": 2, "19": 96, "20": 63, "21": 44, "22": 57, "23": 54, "24": 71, "25": 29, "26": 49, "27": 3, "28": 33, "29": 0, "30": 26};
+const E=new Function('module',atob('CmNvbnN0IFRBU0tTPVtbJ1QxJywnUnVsZTogbm90aWNlIGFuIGVtcHR5IGxpbmUgaW4gdGhlIGFkZHJlc3MnLDJdLFsnVDInLCdDb25uZWN0IHRoZSBhcHAgdG8gdGhlIGFkZHJlc3MgbGlzdCBvZiB0aGUgcG9zdCcsOF0sWydUMycsJ1J1bGU6IGNvbXBhcmUgc3RyZWV0IGFuZCB0b3duIHdpdGggdGhhdCBsaXN0JywzXSxbJ1Q0JywnU3RvcmUgdGhlIGFkZHJlc3NlcyB0aGF0IGEgc2VuZGVyIGhhcyB1c2VkJyw1XSxbJ1Q1JywnU2NyZWVuOiBzaG93IHRoZSBlbXB0eSBsaW5lIGFuZCBhc2sgZm9yIGl0Jyw0XSxbJ1Q2JywnU2NyZWVuOiBzaG93IHRoZSBhZGRyZXNzIHRoYXQgdGhlIHBvc3Qga25vd3MgYW5kIGFzayAiRGlkIHlvdSBtZWFuIHRoaXM/IicsM10sWydUNycsJ1NjcmVlbjogY2hvb3NlIGEgc3RvcmVkIGFkZHJlc3MnLDNdXTsKY29uc3QgTEFURVI9ezMxOlsnQSBwcmljZSBmb3IgZWFjaCBjb3VudHJ5JywxMl0sMzI6WydTdG9wIHNlbGxpbmcgY2FyZHMgdG8gdGhlIGZvdXIgY291bnRyaWVzJywyXX07CmNvbnN0IFVTRVM9W1swLDRdLFsxLDIsNV0sWzMsNl1dOwpjb25zdCBDQVBTPVsyNCwxNiwyNF07CmNvbnN0IEtFWT17NDonYmFjaycsODonaGFsZicsMTA6J25vYWNjJywxMzoncmVtaW5kJywxNjonY29kZScsMTg6J2Jsb2NrJywyMjond2F5JywzMToncHJpY2UnLDMyOidjbG9zZSd9OwpmdW5jdGlvbiBtb250aChkLHRhc2tzLHJvdW5kKXsKICBjb25zdCBoYXM9dT0+dS5ldmVyeShpPT50YXNrcy5oYXMoaSkpOwogIGxldCBmaXJzdD0xNDAwLGVtcHR5PTE1MCx3cm9uZz01MDsKICBpZihkLmhhcygnYmxvY2snKSl7Zmlyc3QtPTExMDtlbXB0eT0wfQogIGlmKGhhcyhVU0VTWzBdKSllbXB0eT1NYXRoLm1pbihlbXB0eSwzMCk7CiAgaWYoaGFzKFVTRVNbMV0pKXdyb25nPTIwOwogIGxldCBiYWNrPWVtcHR5K3dyb25nOwogIGlmKGQuaGFzKCdjbG9zZScpKXtmaXJzdCo9Ljc1O2JhY2sqPS43NX0KICBjb25zdCBhZ2Fpbj1kLmhhcygnYmFjaycpPy42KmJhY2s6MCwgYXJyPWZpcnN0LWJhY2srYWdhaW4sIGxvc3Q9YmFjay1hZ2FpbjsKICBjb25zdCBzY2FuPWQuaGFzKCdjb2RlJyk/Ljc6LjUsIHRoPWQuaGFzKCdub2FjYycpPy44Oi40OwogIGNvbnN0IG9sZD0uMiphcnIsIG5ldT0oc2Nhbip0aC0uMikqYXJyOwogIGxldCBzPWxvc3QqLjAxK29sZCouNCtuZXUqLjIzNzUrKGFyci1vbGQtbmV1KSouMDc1OwogIGlmKGQuaGFzKCd3YXknKSlzKz00OyBpZihkLmhhcygncmVtaW5kJykpcys9MzsgaWYoZC5oYXMoJ2hhbGYnKSlzKz00NTsKICBjb25zdCBmb3VyPXJvdW5kPj0zJiYhZC5oYXMoJ3ByaWNlJykmJiFkLmhhcygnY2xvc2UnKT81MDA6MDsKICBsZXQgYmVsb3c9Zm91cjsgaWYoZC5oYXMoJ2hhbGYnKSliZWxvdys9cyooZm91cj8uNzU6MSk7CiAgcmV0dXJuIHtzZWNvbmQ6TWF0aC5yb3VuZChzKSxhcnI6TWF0aC5yb3VuZChhcnIpLGZpcnN0Ok1hdGgucm91bmQoZmlyc3QpLGJlbG93Ok1hdGgucm91bmQoYmVsb3cpfTsKfQoKZnVuY3Rpb24gZGF5c09mKGlkLHBsYW4sd2lzaGVzKXsKICBpZigvXltBLURdJC8udGVzdChpZCkpcmV0dXJuIFsuLi5wbGFuLnBpZWNlc10ucmVkdWNlKChuLHAsaSk9Pm4rKHA9PT1pZD9UQVNLU1tpXVsyXTowKSwwKTsKICBpZihMQVRFUltpZF0pcmV0dXJuIExBVEVSW2lkXVsxXTsKICByZXR1cm4gd2lzaGVzW2lkXT93aXNoZXNbaWRdWzFdOjA7Cn0KZnVuY3Rpb24gcGxheVJvdW5kcyhwbGFuLHdpc2hlcyl7CiAgY29uc3QgdXNlZD17fSxvdXQ9W10scmVhZHk9W107CiAgcGxhbi5yb3VuZHMuZm9yRWFjaCgob3JkZXIscik9PnsKICAgIGxldCBsZWZ0PUNBUFNbcl07Y29uc3Qgbm93PVtdOwogICAgZm9yKGNvbnN0IGlkIG9mIG9yZGVyKXsKICAgICAgaWYocmVhZHkuaW5jbHVkZXMoaWQpKWNvbnRpbnVlOwogICAgICBjb25zdCBuZWVkPWRheXNPZihpZCxwbGFuLHdpc2hlcyktKHVzZWRbaWRdfHwwKSwgdD1NYXRoLm1pbihuZWVkLGxlZnQpOwogICAgICBpZih0PjApe3VzZWRbaWRdPSh1c2VkW2lkXXx8MCkrdDtsZWZ0LT10fQogICAgICBpZih0PT09bmVlZCl7cmVhZHkucHVzaChpZCk7bm93LnB1c2goaWQpfQogICAgfQogICAgY29uc3QgZD1uZXcgU2V0KHJlYWR5Lm1hcChpPT5LRVlbaV0pKSx0YXNrcz1uZXcgU2V0KCk7CiAgICByZWFkeS5mb3JFYWNoKGlkPT57aWYoaWQ9PT0nNycpVEFTS1MuZm9yRWFjaCgoXyxpKT0+dGFza3MuYWRkKGkpKTtpZigvXltBLURdJC8udGVzdChpZCkpWy4uLnBsYW4ucGllY2VzXS5mb3JFYWNoKChwLGkpPT57aWYocD09PWlkKXRhc2tzLmFkZChpKX0pfSk7CiAgICBjb25zdCBvcGVuPU9iamVjdC5rZXlzKHVzZWQpLmZpbHRlcihpPT4hcmVhZHkuaW5jbHVkZXMoaSkpLm1hcChpPT5baSx1c2VkW2ldLGRheXNPZihpLHBsYW4sd2lzaGVzKV0pOwogICAgY29uc3QgaWRsZT1ub3cuZmlsdGVyKGlkPT4vXltBLURdJC8udGVzdChpZCkmJiFVU0VTLnNvbWUodT0+dS5zb21lKGk9PnBsYW4ucGllY2VzW2ldPT09aWQpJiZ1LmV2ZXJ5KGk9PnRhc2tzLmhhcyhpKSkpKTsKICAgIG91dC5wdXNoKHsuLi5tb250aChkLHRhc2tzLHIrMSkscmVhZHk6bm93LG9wZW4saWRsZSxsZWZ0LHVzZWQ6ey4uLnVzZWR9LGFsbDpbLi4ucmVhZHldfSk7CiAgfSk7CiAgcmV0dXJuIG91dDsKfQpjb25zdCB0b2RheT0oKT0+KHsuLi5tb250aChuZXcgU2V0KCksbmV3IFNldCgpLDApLHJlYWR5OltdLG9wZW46W10saWRsZTpbXSxsZWZ0OjB9KTsKZnVuY3Rpb24gZWFzeShraW5kLHdpc2hlcyx2b3Rlcyl7CiAgY29uc3Qgbz1PYmplY3Qua2V5cyh3aXNoZXMpLnNvcnQoKGEsYik9PmtpbmQ9PT0nbG91ZCc/dm90ZXNbYl0tdm90ZXNbYV18fGEtYjp3aXNoZXNbYV1bMV0td2lzaGVzW2JdWzFdfHxhLWIpOwogIHJldHVybiBwbGF5Um91bmRzKHtwaWVjZXM6Jycscm91bmRzOltvLG8sb119LHdpc2hlcyk7Cn0KaWYodHlwZW9mIG1vZHVsZSE9PSd1bmRlZmluZWQnKW1vZHVsZS5leHBvcnRzPXtUQVNLUyxMQVRFUixDQVBTLHBsYXlSb3VuZHMsbW9udGgsdG9kYXksZWFzeSxkYXlzT2Z9Ow==')+';return module.exports')({});
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let plan={pieces:'       ',rounds:[]},list=[],opened=false;
+const R=()=>E.playRounds(plan,W),split=()=>!plan.pieces.includes(' ');
+const name=id=>/^[A-D]$/.test(id)?'Piece '+id+' of wish 7':'Wish '+id+': '+(E.LATER[id]||W[id])[0];
+const code=()=>[plan.pieces,...plan.rounds.map(r=>r.join('.'))].join('-');
+function read(t){
+  const p=t.trim().toUpperCase().split('-');
+  if(!/^[A-D]{7}$/.test(p[0])||p.length<2||p.length>4)return null;
+  const q={pieces:p[0],rounds:p.slice(1).map(x=>x?x.split('.'):[])};
+  const ok=q.rounds.every((r,n)=>r.length&&new Set(r).size===r.length&&r.every(i=>/^[A-D]$/.test(i)?p[0].includes(i):(W[i]&&i!=='7')||(n>0&&E.LATER[i])));
+  return ok?q:null;
+}
+function carry(){const r=R(),l=r[r.length-1];list=l?plan.rounds[plan.rounds.length-1].filter(i=>!l.all.includes(i)):[]}
+function save(){try{plan.rounds.length?localStorage.setItem('postcards',code()):localStorage.removeItem('postcards')}catch(e){}}
+function figures(cols){
+  const t=el('table'),h=t.insertRow();h.append(el('th','In a month'));cols.forEach(c=>h.append(el('th',c[0],'n')));
+  [['People who send a second card within 60 days','second'],['First cards that arrive','arr'],['First cards sold','first'],['Cards sold below what they cost','below'],['Pieces of work begun and not finished','open']].forEach(([n,k])=>{const r=t.insertRow();r.append(el('td',n));cols.forEach(c=>r.append(el('td',(k==='open'?c[1].open.length:c[1][k]).toLocaleString('en-US'),'n'+(k==='below'&&c[1].below?' warn':''))))});
+  return t;
+}
+function draw(){
+  const res=R(),n=plan.rounds.length,last=res[n-1];
+  const T=$('tasks');T.replaceChildren();
+  E.TASKS.forEach((t,i)=>{const r=T.insertRow();r.append(el('td',t[0]),el('td',t[1]),el('td',t[2]+' days','n'));const s=el('select');s.id='s'+(i+1);s.setAttribute('aria-label','Piece for '+t[0]);[' ','A','B','C','D'].forEach(x=>{const o=el('option',x);o.value=x;s.append(o)});s.value=plan.pieces[i];s.disabled=n>0;s.onchange=()=>{plan.pieces=plan.pieces.slice(0,i)+s.value+plan.pieces.slice(i+1);list=list.filter(x=>!/^[A-D]$/.test(x)||plan.pieces.includes(x));draw();$('s'+(i+1)).focus()};r.insertCell().append(s)});
+  const L=[...new Set(plan.pieces.replace(/ /g,''))].sort();
+  $('sizes').textContent=L.map(x=>'Piece '+x+': '+E.daysOf(x,plan,W)+' days').join('. ')+(split()?'.':(L.length?'. ':'')+'Some tasks have no letter yet.');
+  $('results').hidden=!n;$('half').hidden=!(last&&last.all.some(i=>i==='10'||i==='16'));$('word').hidden=!(n===1&&!opened);$('order').hidden=n>2||(n===1&&!opened);$('easy').hidden=n<3;
+  if(n){
+    $('table').replaceChildren(figures([['Today',E.today()],...res.map((x,i)=>['After round '+(i+1),x])]));
+    const w=$('news');w.replaceChildren(el('p','Ready after round '+n+': '+(last.ready.length?last.ready.map(name).join('. '):'nothing')+'.'));
+    last.idle.forEach(i=>w.append(el('p','Piece '+i+' is finished, but no customer can use it yet.','warn')));
+    last.open.forEach(o=>w.append(el('p','Begun: '+name(o[0])+', '+o[1]+' of '+o[2]+' days.')));
+    if(last.left)w.append(el('p',last.left+' days had no work.'));
+    if(last.below)w.append(el('p',"This breaks Dina's rule: no card is sold for less than it costs us.",'warn'));
+    $('code').textContent=code();
+  }
+  if(n===3){const a=E.easy('loud',W,V)[2],b=E.easy('small',W,V)[2];$('easytable').replaceChildren(figures([['Your order',last],['Most votes first',a],['Fewest days first',b]]))}
+  if($('order').hidden)return;
+  $('ohead').textContent='Your order for round '+['one','two','three'][n];
+  $('otext').textContent='The team works down your list. This round has '+E.CAPS[n]+' days of work. What is not finished can go on in the next round.'+(n?' Work that you had listed and that is not ready yet stands here already. You can move it or take it out.':'');
+  const done=last?last.all:[],ids=[...(split()?L:[]),...Object.keys(W).filter(i=>i!=='7'),...(n?Object.keys(E.LATER):[])].filter(i=>!done.includes(i)&&!list.includes(i));
+  $('pick').replaceChildren(...ids.map(i=>{const o=el('option',name(i)+' ('+E.daysOf(i,plan,W)+' days)');o.value=i;return o}));
+  const B=$('list');B.replaceChildren();let c=0,line=false;const cap=E.CAPS[n],rest=i=>E.daysOf(i,plan,W)-((last&&last.used[i])||0);
+  list.forEach((id,i)=>{const r=B.insertRow();r.append(el('td',i+1+'.'),el('td',name(id)),el('td',rest(id)+(last&&last.used[id]?' days left':' days'),'n'));const d=r.insertCell();
+    [['Up',()=>{if(i)[list[i-1],list[i]]=[list[i],list[i-1]]}],['Down',()=>{if(i<list.length-1)[list[i+1],list[i]]=[list[i],list[i+1]]}],['Take out',()=>list.splice(i,1)]].forEach(([t,f])=>{const b=el('button',t);b.setAttribute('aria-label',t+': '+name(id));b.onclick=()=>{f();draw()};d.append(b,' ')});
+    c+=rest(id);if(c>=cap&&!line){line=true;const e=B.insertRow();e.className='end';const x=e.insertCell();x.colSpan=4;x.textContent=c>cap?'The round ends inside this piece of work':'The round ends here'}});
+  $('sum').textContent=list.length?'Together '+c+' days. The round has '+cap+'.':'Your order is empty.';
+  $('foretext').textContent=n===0?'My forecast for round one is in the logbook.':n===1?'My forecast for the time after round three is in the logbook.':'This is my order.';
+  $('fore').checked=false;$('play').textContent='Play round '+['one','two','three'][n];$('play').disabled=true;
+}
+$('fore').onchange=()=>$('play').disabled=!($('fore').checked&&list.length&&split());
+$('add').onclick=()=>{if($('pick').value){list.push($('pick').value);draw()}};
+$('play').onclick=()=>{plan.rounds.push([...list]);carry();save();draw();$('results').scrollIntoView()};
+$('open').onclick=()=>{if($('wordin').value.trim().toLowerCase()===atob('bGlnaHRob3VzZQ==')){opened=true;$('worderr').textContent='';draw()}else $('worderr').textContent='This is not the word. Look at the end of the page.'};
+function show(){$('start').hidden=true;$('main').hidden=false;draw()}
+$('begin').onclick=show;
+$('load').onclick=()=>{const q=read($('codein').value);if(!q){$('codeerr').textContent='This code does not fit. Copy all of it, from the first letter to the last sign.';return}plan=q;opened=q.rounds.length>1;carry();save();show()};
+$('again').onclick=()=>{if(confirm('Begin again? Is your code in the logbook?')){plan={pieces:plan.pieces,rounds:[]};list=[];opened=false;save();draw()}};
+try{const q=read(localStorage.getItem('postcards')||'');if(q){plan=q;opened=q.rounds.length>1;carry();show()}}catch(e){}
+</script></body></html>
